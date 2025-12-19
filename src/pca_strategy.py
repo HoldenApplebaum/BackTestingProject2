@@ -1,6 +1,20 @@
-import numpy as np
 import pandas as pd
+import numpy as np
 from sklearn.decomposition import PCA
+import yfinance as yf
+
+def get_price_data(tickers, start, end):
+    data = yf.download(tickers, start=start, end=end, auto_adjust=False)
+    if isinstance(data.columns, pd.MultiIndex):
+        data = data['Adj Close']  # Get the 'Adj Close' level across all tickers
+    return data
+
+
+def compute_log_returns(prices):
+    return np.log(prices / prices.shift(1)).dropna()
+
+def zscore_normalize(returns):
+    return (returns - returns.mean()) / returns.std() #x-mu/sigmasquared
 
 def compute_pca(normalized_returns: pd.DataFrame, n_components: int = None):
     """
